@@ -12,6 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Periksa sesi admin pada halaman publik maupun halaman dashboard.
+        $middleware->web(append: [\App\Http\Middleware\EnsureSingleSession::class]);
+
         // Arahkan administrator yang sudah login ke dashboard saat membuka halaman login.
         $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->is_admin ? route('admin.dashboard') : route('home'));
     })

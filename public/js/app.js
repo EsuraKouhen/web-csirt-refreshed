@@ -1,5 +1,34 @@
 // Callback dijalankan setelah struktur HTML selesai dimuat agar elemen menu dapat ditemukan.
 document.addEventListener('DOMContentLoaded', () => {
+    const sessionCheckUrl = document.body.dataset.sessionCheck;
+
+    if (sessionCheckUrl) {
+        let checkingSession = false;
+        const checkAdminSession = async () => {
+            if (checkingSession || document.visibilityState === 'hidden') return;
+            checkingSession = true;
+
+            try {
+                const response = await fetch(sessionCheckUrl, {
+                    credentials: 'same-origin',
+                    headers: { Accept: 'application/json' },
+                    cache: 'no-store',
+                });
+
+                if (response.redirected || response.url.includes('/admin/login')) {
+                    window.location.assign(response.url || '/admin/login');
+                }
+            } catch (error) {
+                // Gangguan jaringan sementara tidak mengeluarkan pengguna dari dashboard.
+            } finally {
+                checkingSession = false;
+            }
+        };
+
+        window.setInterval(checkAdminSession, 10000);
+        document.addEventListener('visibilitychange', checkAdminSession);
+    }
+
     const confirmDialog = document.querySelector('[data-confirm-dialog]');
     const confirmMessage = document.querySelector('[data-confirm-message]');
     const confirmCancel = document.querySelector('[data-confirm-cancel]');

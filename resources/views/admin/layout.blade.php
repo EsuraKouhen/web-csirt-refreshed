@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="{{ asset('CSIRT/BEKASIKAB.png') }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
-<body class="admin-page">
+<body class="admin-page" data-session-check="{{ route('admin.session-check') }}">
     <aside class="admin-sidebar">
         <a class="brand brand-light" href="{{ route('admin.dashboard') }}">
             <span class="brand-mark"><img src="{{ asset('CSIRT/logocsirt1.png') }}" alt="Logo CSIRT"></span>
@@ -60,6 +60,6 @@
         </section>
     </div>
     @include('partials.popup-alert')
-    <script src="{{ asset('js/app.js') }}" defer></script>
+    <script src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}" defer></script>
 </body>
 </html>

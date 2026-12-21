@@ -12,10 +12,15 @@ class EnsureSingleSession
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
+
+        if (! $user?->is_admin) {
+            return $next($request);
+        }
+
         $activeSessionId = (string) $user?->current_session_id;
         $requestSessionId = (string) $request->session()->getId();
 
-        if (! $user || $activeSessionId === '' || ! hash_equals($activeSessionId, $requestSessionId)) {
+        if ($activeSessionId === '' || ! hash_equals($activeSessionId, $requestSessionId)) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

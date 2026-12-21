@@ -47,9 +47,10 @@ Route::post('/admin/logout', [AuthController::class, 'destroy'])
 // Kelompokkan route dashboard di bawah prefix /admin, nama admin.*, dan middleware autentikasi serta pemeriksaan hak admin.
 Route::prefix('admin')
     ->name('admin.')
-    ->middleware(['auth', EnsureAdmin::class, EnsureSingleSession::class])
+    ->middleware(['auth', EnsureAdmin::class])
     // Callback mendaftarkan seluruh halaman dashboard dan pengelolaan artikel/kategori.
     ->group(function () {
+        Route::get('session-check', fn () => response()->noContent())->name('session-check');
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::post('articles/bulk', [AdminArticleController::class, 'bulkAction'])->name('articles.bulk');
         Route::resource('articles', AdminArticleController::class)->except(['show']);
