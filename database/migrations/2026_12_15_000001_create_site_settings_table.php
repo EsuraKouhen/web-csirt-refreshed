@@ -1,0 +1,31 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Membuat tabel site_settings untuk menyimpan pengaturan kontak dan dokumen portal.
+     */
+    public function up(): void
+    {
+        if (! Schema::hasTable('site_settings')) {
+            Schema::create('site_settings', function (Blueprint $table) {
+                $table->id();
+                $table->string('key', 100)->unique();
+                $table->text('value')->nullable();
+                $table->timestamps();
+            });
+        }
+    }
+
+    /**
+     * Menghapus tabel site_settings ketika migrasi dibatalkan.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('site_settings');
+    }
+};

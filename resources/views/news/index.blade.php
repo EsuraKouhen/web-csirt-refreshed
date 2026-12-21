@@ -1,0 +1,90 @@
+@extends('layouts.app')
+
+@section('title', 'Berita Keamanan Siber CSIRT')
+@section('content')
+<section class="page-hero page-hero-light">
+    <div class="container">
+        <span class="section-kicker">PUSAT INFORMASI</span>
+        <h1>Berita Keamanan Siber</h1>
+        <p>Ikuti perkembangan ancaman, praktik perlindungan informasi, dan penanganan insiden.</p>
+    </div>
+</section>
+
+<div class="container page-section">
+    @php($hasActiveFilter = request()->filled('category') || ($sort ?? 'latest') !== 'latest')
+    <div class="news-toolbar news-toolbar-wireframe">
+        <form class="search-form search-form-pill" method="GET" action="{{ route('news.index') }}">
+            @if (request()->filled('category'))
+                <input type="hidden" name="category" value="{{ request('category') }}">
+            @endif
+            @if (($sort ?? 'latest') !== 'latest')
+                <input type="hidden" name="sort" value="{{ $sort }}">
+            @endif
+            <label class="sr-only" for="news-search">Cari berita</label>
+            <input id="news-search" type="search" name="q" value="{{ $term }}" placeholder="Cari berita atau kata kunci..." required pattern=".*\S.*" title="Masukkan kata kunci pencarian.">
+            <button type="submit" aria-label="Cari">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="2"/>
+                    <path d="m13.5 13.5 3.5 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </form>
+
+        <div class="news-filter-bar">
+            <button
+                type="button"
+                class="filter-toggle-btn {{ $hasActiveFilter ? 'is-active' : '' }}"
+                data-filter-toggle
+                aria-expanded="{{ $hasActiveFilter ? 'true' : 'false' }}"
+                aria-controls="news-filter-panel"
+                aria-label="Filter dan urutkan berita"
+            >
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M3 5h14M6 10h8M8 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <span>Filter</span>
+            </button>
+        </div>
+
+        <div id="news-filter-panel" class="news-filter-panel" data-filter-panel @if (! $hasActiveFilter) hidden @endif>
+            <div class="filter-links">
+                <a class="{{ !request('category') ? 'selected' : '' }}" href="{{ route('news.index', request()->except(['category', 'page'])) }}">Semua</a>
+                @foreach ($categories as $category)
+                    <a class="{{ request('category') === $category->slug ? 'selected' : '' }}" href="{{ route('news.index', array_merge(request()->except('page'), ['category' => $category->slug])) }}">{{ $category->name }}</a>
+                @endforeach
+            </div>
+
+            <form class="sort-control" method="GET" action="{{ route('news.index') }}">
+                @if ($term !== '')
+                    <input type="hidden" name="q" value="{{ $term }}">
+                @endif
+                @if (request()->filled('category'))
+                    <input type="hidden" name="category" value="{{ request('category') }}">
+                @endif
+                <label class="sr-only" for="news-sort">Urutkan berita</label>
+                <select id="news-sort" name="sort" class="sort-select" data-auto-submit>
+                    <option value="latest" @selected($sort === 'latest')>Baru ke Lama</option>
+                    <option value="oldest" @selected($sort === 'oldest')>Lama ke Baru</option>
+                    <option value="popular" @selected($sort === 'popular')>Populer ke Kurang Populer</option>
+                    <option value="least_popular" @selected($sort === 'least_popular')>Kurang Populer ke Populer</option>
+                </select>
+            </form>
+        </div>
+    </div>
+
+    @if ($articles->isNotEmpty())
+        <div class="article-grid article-grid-wide article-grid-instagram">
+            @foreach ($articles as $article)
+                @include('partials.article-card', ['article' => $article])
+            @endforeach
+        </div>
+        <div class="pagination-wrap">{{ $articles->links() }}</div>
+    @else
+        <div class="empty-state">
+            <h2>Artikel tidak ditemukan</h2>
+            <p>Gunakan kata kunci lain atau pilih kategori yang berbeda.</p>
+            <a class="button button-dark" href="{{ route('news.index') }}">Tampilkan semua artikel</a>
+        </div>
+    @endif
+</div>
+@endsection
