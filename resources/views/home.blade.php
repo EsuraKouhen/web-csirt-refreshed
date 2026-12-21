@@ -131,14 +131,20 @@
                         <h3 class="rfc-col-title">KUNCI PGP PUBLIC KEY BEKASIKAB CSIRT</h3>
                         <div class="rfc-preview-box">
                             @if (! empty($siteSettings['pgp_url']) && $siteSettings['pgp_content'] !== null)
-                                <pre class="rfc-preview-text">{{ $siteSettings['pgp_content'] }}</pre>
+                                <pre class="rfc-preview-text" data-pgp-content>{{ $siteSettings['pgp_content'] }}</pre>
                                 <div class="rfc-preview-footer">
-                                    <a class="rfc-download-btn" href="{{ $siteSettings['pgp_url'] }}" download>Download TXT</a>
+                                    <button type="button" class="rfc-copy-btn" data-copy-pgp aria-label="Salin PGP Public Key">
+                                        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                            <rect x="7" y="7" width="9" height="9" rx="1.8" stroke="currentColor" stroke-width="1.7"/>
+                                            <path d="M13 7V5.8A1.8 1.8 0 0 0 11.2 4H5.8A1.8 1.8 0 0 0 4 5.8v5.4A1.8 1.8 0 0 0 5.8 13H7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                                        </svg>
+                                        <span data-copy-pgp-label>Salin Public Key</span>
+                                    </button>
                                 </div>
                             @else
                                 <div class="rfc-preview-placeholder">
-                                    <span>Menampilkan file txt preview (yang bisa didownload)</span>
-                                    <button type="button" class="rfc-download-btn is-disabled" disabled>Download TXT</button>
+                                    <span>Menampilkan file txt preview (yang bisa disalin)</span>
+                                    <button type="button" class="rfc-copy-btn is-disabled" disabled>Salin Public Key</button>
                                 </div>
                             @endif
                         </div>

@@ -10,11 +10,11 @@
 </div>
 
 <div class="stats-grid">
-    <div class="stat-card"><span>Total Konten</span><strong>{{ $stats['articles'] }}</strong><small>Semua status</small></div>
-    <div class="stat-card"><span>Dipublikasi</span><strong>{{ $stats['published'] }}</strong><small>Terlihat oleh publik</small></div>
-    <div class="stat-card"><span>Draf</span><strong>{{ $stats['drafts'] }}</strong><small>Belum dipublikasikan</small></div>
-    <div class="stat-card"><span>Kategori</span><strong>{{ $stats['categories'] }}</strong><small>Topik informasi</small></div>
-    <div class="stat-card"><span>Total pembaca</span><strong>{{ number_format($stats['total_views']) }}</strong><small>Akumulasi pembaca artikel</small></div>
+    <div class="stat-card"><span>Total Konten</span><strong data-count-up="{{ $stats['articles'] }}">{{ $stats['articles'] }}</strong><small>Semua status</small></div>
+    <div class="stat-card"><span>Dipublikasi</span><strong data-count-up="{{ $stats['published'] }}">{{ $stats['published'] }}</strong><small>Terlihat oleh publik</small></div>
+    <div class="stat-card"><span>Draf</span><strong data-count-up="{{ $stats['drafts'] }}">{{ $stats['drafts'] }}</strong><small>Belum dipublikasikan</small></div>
+    <div class="stat-card"><span>Kategori</span><strong data-count-up="{{ $stats['categories'] }}">{{ $stats['categories'] }}</strong><small>Topik informasi</small></div>
+    <div class="stat-card"><span>Total pembaca</span><strong data-count-up="{{ $stats['total_views'] }}">{{ number_format($stats['total_views']) }}</strong><small>Akumulasi pembaca artikel</small></div>
 </div>
 
 <div class="admin-panel">

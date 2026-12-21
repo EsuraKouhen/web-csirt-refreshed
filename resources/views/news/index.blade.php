@@ -13,7 +13,7 @@
 <div class="container page-section">
     @php($hasActiveFilter = request()->filled('category') || ($sort ?? 'latest') !== 'latest')
     <div class="news-toolbar news-toolbar-wireframe">
-        <form class="search-form search-form-pill" method="GET" action="{{ route('news.index') }}">
+        <form class="search-form search-form-pill" method="GET" action="{{ route('news.index') }}" data-news-ajax-form>
             @if (request()->filled('category'))
                 <input type="hidden" name="category" value="{{ request('category') }}">
             @endif
@@ -46,45 +46,77 @@
             </button>
         </div>
 
-        <div id="news-filter-panel" class="news-filter-panel" data-filter-panel @if (! $hasActiveFilter) hidden @endif>
-            <div class="filter-links">
-                <a class="{{ !request('category') ? 'selected' : '' }}" href="{{ route('news.index', request()->except(['category', 'page'])) }}">Semua</a>
-                @foreach ($categories as $category)
-                    <a class="{{ request('category') === $category->slug ? 'selected' : '' }}" href="{{ route('news.index', array_merge(request()->except('page'), ['category' => $category->slug])) }}">{{ $category->name }}</a>
-                @endforeach
-            </div>
+        <div
+            id="news-filter-panel"
+            class="news-filter-panel {{ $hasActiveFilter ? 'is-open' : '' }}"
+            data-filter-panel
+            aria-hidden="{{ $hasActiveFilter ? 'false' : 'true' }}"
+            @if (! $hasActiveFilter) inert @endif
+        >
+            <div class="news-filter-panel-inner">
+                <div class="news-filter-panel-content">
+                    <div class="filter-links">
+                        <a class="{{ !request('category') ? 'selected' : '' }}" data-news-ajax-link href="{{ route('news.index', request()->except(['category', 'page'])) }}">Semua</a>
+                        @foreach ($categories as $category)
+                            <a class="{{ request('category') === $category->slug ? 'selected' : '' }}" data-news-ajax-link href="{{ route('news.index', array_merge(request()->except('page'), ['category' => $category->slug])) }}">{{ $category->name }}</a>
+                        @endforeach
+                    </div>
 
-            <form class="sort-control" method="GET" action="{{ route('news.index') }}">
-                @if ($term !== '')
-                    <input type="hidden" name="q" value="{{ $term }}">
-                @endif
-                @if (request()->filled('category'))
-                    <input type="hidden" name="category" value="{{ request('category') }}">
-                @endif
-                <label class="sr-only" for="news-sort">Urutkan berita</label>
-                <select id="news-sort" name="sort" class="sort-select" data-auto-submit>
-                    <option value="latest" @selected($sort === 'latest')>Baru ke Lama</option>
-                    <option value="oldest" @selected($sort === 'oldest')>Lama ke Baru</option>
-                    <option value="popular" @selected($sort === 'popular')>Populer ke Kurang Populer</option>
-                    <option value="least_popular" @selected($sort === 'least_popular')>Kurang Populer ke Populer</option>
-                </select>
-            </form>
+                    <form class="sort-control" method="GET" action="{{ route('news.index') }}" data-news-ajax-form>
+                        @if ($term !== '')
+                            <input type="hidden" name="q" value="{{ $term }}">
+                        @endif
+                        @if (request()->filled('category'))
+                            <input type="hidden" name="category" value="{{ request('category') }}">
+                        @endif
+                        <label class="sr-only" for="news-sort">Urutkan berita</label>
+                        <select id="news-sort" name="sort" class="sort-select" data-auto-submit>
+                            <option value="latest" @selected($sort === 'latest')>Baru ke Lama</option>
+                            <option value="oldest" @selected($sort === 'oldest')>Lama ke Baru</option>
+                            <option value="popular" @selected($sort === 'popular')>Populer ke Kurang Populer</option>
+                            <option value="least_popular" @selected($sort === 'least_popular')>Kurang Populer ke Populer</option>
+                        </select>
+                    </form>
+                </div>
+            </div>
         </div>
     </div>
 
-    @if ($articles->isNotEmpty())
-        <div class="article-grid article-grid-wide article-grid-instagram">
-            @foreach ($articles as $article)
-                @include('partials.article-card', ['article' => $article])
-            @endforeach
+    <div class="news-results-wrap" data-news-results aria-live="polite" aria-busy="false">
+        @if ($articles->isNotEmpty())
+            <div class="article-grid article-grid-wide article-grid-instagram">
+                @foreach ($articles as $article)
+                    @include('partials.article-card', ['article' => $article])
+                @endforeach
+            </div>
+            <div class="pagination-wrap">{{ $articles->links() }}</div>
+        @else
+            <div class="empty-state">
+                <h2>Artikel tidak ditemukan</h2>
+                <p>Gunakan kata kunci lain atau pilih kategori yang berbeda.</p>
+                <a class="button button-dark" data-news-ajax-link href="{{ route('news.index') }}">Tampilkan semua artikel</a>
+            </div>
+        @endif
+    </div>
+
+    <template data-news-skeleton-template>
+        <div class="article-grid article-grid-wide article-grid-instagram news-skeleton-grid" aria-hidden="true">
+            @for ($i = 0; $i < 5; $i++)
+                <div class="skeleton-card">
+                    <div class="skeleton-block skeleton-thumb"></div>
+                    <div class="skeleton-body">
+                        <div class="skeleton-block skeleton-line skeleton-title"></div>
+                        <div class="skeleton-block skeleton-line skeleton-title-short"></div>
+                        <div class="skeleton-block skeleton-line"></div>
+                        <div class="skeleton-block skeleton-line skeleton-line-short"></div>
+                        <div class="skeleton-meta">
+                            <div class="skeleton-block skeleton-pill"></div>
+                            <div class="skeleton-block skeleton-pill"></div>
+                        </div>
+                    </div>
+                </div>
+            @endfor
         </div>
-        <div class="pagination-wrap">{{ $articles->links() }}</div>
-    @else
-        <div class="empty-state">
-            <h2>Artikel tidak ditemukan</h2>
-            <p>Gunakan kata kunci lain atau pilih kategori yang berbeda.</p>
-            <a class="button button-dark" href="{{ route('news.index') }}">Tampilkan semua artikel</a>
-        </div>
-    @endif
+    </template>
 </div>
 @endsection

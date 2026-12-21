@@ -337,7 +337,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.querySelectorAll('[data-auto-submit]').forEach((control) => {
         control.addEventListener('change', () => {
-            control.form?.submit();
+            if (!control.form) return;
+            if (typeof control.form.requestSubmit === 'function') {
+                control.form.requestSubmit();
+            } else {
+                control.form.submit();
+            }
         });
     });
 
@@ -345,11 +350,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const filterPanel = document.querySelector('[data-filter-panel]');
 
     if (filterToggle && filterPanel) {
+        const setFilterPanelOpen = (open) => {
+            filterPanel.classList.toggle('is-open', open);
+            filterPanel.setAttribute('aria-hidden', String(!open));
+            if (open) {
+                filterPanel.removeAttribute('inert');
+            } else {
+                filterPanel.setAttribute('inert', '');
+            }
+            filterToggle.setAttribute('aria-expanded', String(open));
+            filterToggle.classList.toggle('is-active', open);
+        };
+
         filterToggle.addEventListener('click', () => {
-            const willOpen = filterPanel.hidden;
-            filterPanel.hidden = !willOpen;
-            filterToggle.setAttribute('aria-expanded', String(willOpen));
-            filterToggle.classList.toggle('is-active', willOpen);
+            const willOpen = !filterPanel.classList.contains('is-open');
+            setFilterPanelOpen(willOpen);
         });
     }
 
@@ -376,7 +391,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 await navigator.clipboard.writeText(url);
                 button.classList.add('is-copied');
                 if (label) {
-                    label.textContent = 'Tersalin';
+                    label.textContent = 'Disalin';
                 }
                 window.setTimeout(() => {
                     button.classList.remove('is-copied');
@@ -724,6 +739,331 @@ document.addEventListener('DOMContentLoaded', () => {
             if (event.key === 'Escape') {
                 setOpen(false);
             }
+        });
+    }
+
+    // Preferensi aksesibilitas pengguna untuk mengurangi gerakan/animasi.
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let prefersReducedMotion = reducedMotionQuery.matches;
+    const handleMotionPreferenceChange = (event) => {
+        prefersReducedMotion = event.matches;
+        if (prefersReducedMotion) {
+            document.querySelectorAll('.reveal-item').forEach((el) => el.classList.add('is-revealed'));
+        }
+    };
+    if (typeof reducedMotionQuery.addEventListener === 'function') {
+        reducedMotionQuery.addEventListener('change', handleMotionPreferenceChange);
+    }
+
+    // Toast notifikasi ringan yang dapat dipakai ulang.
+    let toastTimer;
+    const showToast = (message) => {
+        if (!message) return;
+        let toast = document.querySelector('[data-app-toast]');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.className = 'app-toast';
+            toast.setAttribute('data-app-toast', '');
+            toast.setAttribute('role', 'status');
+            toast.setAttribute('aria-live', 'polite');
+            document.body.appendChild(toast);
+        }
+
+        toast.textContent = message;
+        toast.classList.remove('is-visible');
+        // Paksa reflow singkat agar animasi masuk tetap terasa saat dipicu berulang.
+        void toast.offsetWidth;
+        toast.classList.add('is-visible');
+
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+            toast.classList.remove('is-visible');
+        }, 2600);
+    };
+
+    // Tombol satu klik Salin Kunci PGP Public Key dengan toast notifikasi.
+    document.querySelectorAll('[data-copy-pgp]').forEach((button) => {
+        button.addEventListener('click', async () => {
+            const container = button.closest('.rfc-preview-box');
+            const pgpEl = container?.querySelector('[data-pgp-content]');
+            const labelEl = button.querySelector('[data-copy-pgp-label]');
+            const pgpText = pgpEl?.textContent ?? '';
+            if (!pgpText.trim()) return;
+
+            let copied = false;
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                try {
+                    await navigator.clipboard.writeText(pgpText);
+                    copied = true;
+                } catch (error) {
+                    copied = false;
+                }
+            }
+
+            if (!copied) {
+                const textarea = document.createElement('textarea');
+                textarea.value = pgpText;
+                textarea.setAttribute('readonly', '');
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    copied = document.execCommand('copy');
+                } catch (error) {
+                    copied = false;
+                } finally {
+                    textarea.remove();
+                }
+            }
+
+            if (copied) {
+                button.classList.add('is-copied');
+                if (labelEl) labelEl.textContent = 'Disalin';
+                showToast('PGP Key disalin');
+                window.setTimeout(() => {
+                    button.classList.remove('is-copied');
+                    if (labelEl) labelEl.textContent = 'Salin PGP Key';
+                }, 2000);
+            } else {
+                showToast('Gagal menyalin PGP Key');
+            }
+        });
+    });
+
+    // Scroll-Reveal bertahap (stagger) dengan IntersectionObserver.
+    const revealSelectors = [
+        '#profil .profil-tujuan-card',
+        '.article-card',
+        '#rfc2350 .rfc-preview-col',
+    ];
+    let revealObserver = null;
+
+    const initScrollReveal = (root = document) => {
+        const targets = Array.from(root.querySelectorAll(revealSelectors.join(', ')))
+            .filter((el) => !el.classList.contains('reveal-item'));
+
+        if (targets.length === 0) return;
+
+        // Hitung delay stagger per grup sibling (maksimal 6 langkah agar tetap cepat).
+        const groupMap = new Map();
+        targets.forEach((el) => {
+            const parent = el.parentElement;
+            const index = groupMap.get(parent) ?? 0;
+            groupMap.set(parent, index + 1);
+            el.classList.add('reveal-item');
+            el.style.setProperty('--reveal-delay', `${Math.min(index, 6) * 65}ms`);
+        });
+
+        if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+            targets.forEach((el) => el.classList.add('is-revealed'));
+            return;
+        }
+
+        document.documentElement.classList.add('js-reveal-ready');
+
+        if (!revealObserver) {
+            revealObserver = new IntersectionObserver((entries, obs) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add('is-revealed');
+                    obs.unobserve(entry.target);
+                });
+            }, {
+                rootMargin: '0px 0px -32px 0px',
+                threshold: 0.08,
+            });
+        }
+
+        targets.forEach((el) => revealObserver.observe(el));
+    };
+
+    initScrollReveal();
+
+    // Animasi Count-Up angka statistik ketika masuk ke layar.
+    const countUpElements = Array.from(document.querySelectorAll('[data-count-up]'));
+    if (countUpElements.length > 0) {
+        const formatNumber = (value, useSeparator) => {
+            const rounded = Math.round(value);
+            return useSeparator ? new Intl.NumberFormat('id-ID').format(rounded) : String(rounded);
+        };
+
+        const runCountUp = (el) => {
+            if (el.dataset.countUpDone === '1') return;
+            el.dataset.countUpDone = '1';
+
+            const rawTarget = Number(el.dataset.countUp);
+            if (!Number.isFinite(rawTarget)) return;
+
+            const originalText = (el.textContent || '').trim();
+            const useSeparator = /[.,]/.test(originalText) || rawTarget >= 1000;
+
+            if (prefersReducedMotion || rawTarget === 0) {
+                el.textContent = formatNumber(rawTarget, useSeparator);
+                return;
+            }
+
+            const duration = 850;
+            const startTime = performance.now();
+
+            const step = (now) => {
+                const progress = Math.min((now - startTime) / duration, 1);
+                // Ease-out cubic agar cepat di awal dan lembut saat berhenti.
+                const eased = 1 - Math.pow(1 - progress, 3);
+                el.textContent = formatNumber(rawTarget * eased, useSeparator);
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                } else {
+                    el.textContent = formatNumber(rawTarget, useSeparator);
+                }
+            };
+
+            el.textContent = formatNumber(0, useSeparator);
+            window.requestAnimationFrame(step);
+        };
+
+        if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+            countUpElements.forEach(runCountUp);
+        } else {
+            const countObserver = new IntersectionObserver((entries, obs) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    runCountUp(entry.target);
+                    obs.unobserve(entry.target);
+                });
+            }, {
+                threshold: 0.25,
+            });
+            countUpElements.forEach((el) => countObserver.observe(el));
+        }
+    }
+
+    // Skeleton shimmer + pembaruan AJAX progresif saat mencari/memfilter di /berita.
+    const newsResults = document.querySelector('[data-news-results]');
+    const skeletonTemplate = document.querySelector('[data-news-skeleton-template]');
+    const newsToolbar = document.querySelector('.news-toolbar-wireframe');
+
+    if (newsResults && skeletonTemplate && newsToolbar && window.fetch && window.DOMParser) {
+        let activeController = null;
+
+        const showNewsSkeleton = () => {
+            newsResults.setAttribute('aria-busy', 'true');
+            newsResults.innerHTML = '';
+            newsResults.appendChild(skeletonTemplate.content.cloneNode(true));
+        };
+
+        const syncNewsToolbarFromDoc = (doc) => {
+            const newToolbar = doc.querySelector('.news-toolbar-wireframe');
+            if (!newToolbar) return;
+
+            const currentSearchInput = newsToolbar.querySelector('#news-search');
+            const newSearchInput = newToolbar.querySelector('#news-search');
+            if (currentSearchInput && newSearchInput) {
+                currentSearchInput.value = newSearchInput.value;
+            }
+
+            const currentSearchForm = newsToolbar.querySelector('.search-form-pill');
+            const newSearchForm = newToolbar.querySelector('.search-form-pill');
+            if (currentSearchForm && newSearchForm) {
+                currentSearchForm.querySelectorAll('input[type="hidden"]').forEach((el) => el.remove());
+                newSearchForm.querySelectorAll('input[type="hidden"]').forEach((el) => {
+                    currentSearchForm.prepend(el.cloneNode(true));
+                });
+            }
+
+            const currentFilterLinks = newsToolbar.querySelector('.filter-links');
+            const newFilterLinks = newToolbar.querySelector('.filter-links');
+            if (currentFilterLinks && newFilterLinks) {
+                currentFilterLinks.innerHTML = newFilterLinks.innerHTML;
+            }
+
+            const currentSortForm = newsToolbar.querySelector('.sort-control');
+            const newSortForm = newToolbar.querySelector('.sort-control');
+            if (currentSortForm && newSortForm) {
+                currentSortForm.querySelectorAll('input[type="hidden"]').forEach((el) => el.remove());
+                newSortForm.querySelectorAll('input[type="hidden"]').forEach((el) => {
+                    currentSortForm.prepend(el.cloneNode(true));
+                });
+                const currentSort = currentSortForm.querySelector('#news-sort');
+                const newSort = newSortForm.querySelector('#news-sort');
+                if (currentSort && newSort) {
+                    currentSort.value = newSort.value;
+                }
+            }
+        };
+
+        const loadNewsUrl = async (rawUrl, { pushHistory = true } = {}) => {
+            let targetUrl;
+            try {
+                targetUrl = new URL(rawUrl, window.location.origin);
+            } catch (e) {
+                window.location.assign(rawUrl);
+                return;
+            }
+
+            if (activeController) {
+                activeController.abort();
+            }
+            activeController = new AbortController();
+
+            showNewsSkeleton();
+
+            try {
+                const response = await fetch(targetUrl.toString(), {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    signal: activeController.signal,
+                });
+
+                if (!response.ok) {
+                    window.location.assign(targetUrl.toString());
+                    return;
+                }
+
+                const html = await response.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const freshResults = doc.querySelector('[data-news-results]');
+
+                if (!freshResults) {
+                    window.location.assign(targetUrl.toString());
+                    return;
+                }
+
+                syncNewsToolbarFromDoc(doc);
+                newsResults.innerHTML = freshResults.innerHTML;
+                newsResults.setAttribute('aria-busy', 'false');
+                initScrollReveal(newsResults);
+
+                if (pushHistory) {
+                    window.history.pushState({ newsAjax: true }, '', targetUrl.toString());
+                }
+            } catch (error) {
+                if (error.name === 'AbortError') return;
+                window.location.assign(targetUrl.toString());
+            }
+        };
+
+        newsToolbar.addEventListener('submit', (event) => {
+            const form = event.target.closest('[data-news-ajax-form]');
+            if (!form) return;
+            event.preventDefault();
+            const params = new URLSearchParams(new FormData(form));
+            const url = new URL(form.action, window.location.origin);
+            url.search = params.toString();
+            loadNewsUrl(url.toString());
+        });
+
+        document.addEventListener('click', (event) => {
+            const ajaxLink = event.target.closest('[data-news-ajax-link], [data-news-results] .pagination-wrap a');
+            if (!ajaxLink) return;
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || ajaxLink.target === '_blank') return;
+            const href = ajaxLink.getAttribute('href');
+            if (!href) return;
+            event.preventDefault();
+            loadNewsUrl(href);
+        });
+
+        window.addEventListener('popstate', () => {
+            loadNewsUrl(window.location.href, { pushHistory: false });
         });
     }
 });

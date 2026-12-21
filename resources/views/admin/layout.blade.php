@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Dashboard Admin') CSIRT Kab. Bekasi</title>
     <link rel="icon" type="image/png" href="{{ asset('CSIRT/BEKASIKAB.png') }}">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
 </head>
 <body class="admin-page" data-session-check="{{ route('admin.session-check') }}">
     <aside class="admin-sidebar">
