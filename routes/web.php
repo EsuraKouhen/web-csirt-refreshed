@@ -11,6 +11,7 @@ use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\PageController;
 use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\EnsureSingleSession;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -46,7 +47,7 @@ Route::post('/admin/logout', [AuthController::class, 'destroy'])
 // Kelompokkan route dashboard di bawah prefix /admin, nama admin.*, dan middleware autentikasi serta pemeriksaan hak admin.
 Route::prefix('admin')
     ->name('admin.')
-    ->middleware(['auth', EnsureAdmin::class])
+    ->middleware(['auth', EnsureAdmin::class, EnsureSingleSession::class])
     // Callback mendaftarkan seluruh halaman dashboard dan pengelolaan artikel/kategori.
     ->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');

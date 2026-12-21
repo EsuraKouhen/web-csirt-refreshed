@@ -16,6 +16,9 @@
             <span class="section-kicker">PENGELOLA WEBSITE</span>
             <h1>Masuk ke dashboard</h1>
             <p>Gunakan akun administrator yang telah terdaftar.</p>
+            @if (session('error'))
+                <div class="form-alert" role="alert">{{ session('error') }}</div>
+            @endif
             @if ($errors->any())
                 <div class="form-alert" role="alert">{{ $errors->first() }}</div>
             @endif

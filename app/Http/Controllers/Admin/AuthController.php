@@ -38,6 +38,9 @@ class AuthController extends Controller
             'is_admin' => true,
         ], $request->boolean('remember'))) {
             $request->session()->regenerate();
+            $request->user()->forceFill([
+                'current_session_id' => $request->session()->getId(),
+            ])->save();
 
             return redirect()->intended(route('admin.dashboard'));
         }
@@ -54,6 +57,12 @@ class AuthController extends Controller
      */
     public function destroy(Request $request)
     {
+        $user = $request->user();
+
+        if ($user && hash_equals((string) $user->current_session_id, (string) $request->session()->getId())) {
+            $user->forceFill(['current_session_id' => null])->save();
+        }
+
         Auth::logout();
 
         $request->session()->invalidate();
