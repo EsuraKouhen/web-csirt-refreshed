@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\SiteSetting;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,7 +23,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Bagikan daftar kategori ke header agar dropdown Kategori tampil di semua halaman publik.
+    if (config('app.env') === 'production') {
+        URL::forceScheme('https');
+    }    
+    // Bagikan daftar kategori ke header agar dropdown Kategori tampil di semua halaman publik.
         View::composer('partials.header', function ($view) {
             $view->with('headerCategories', Category::query()->orderBy('name')->get());
         });
