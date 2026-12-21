@@ -1079,6 +1079,13 @@ a.mode-switch-item:hover { color: var(--navy); background: rgba(255,255,255,.7);
     .admin-heading-actions .button { flex: 1; justify-content: center; }
 }
 
+@media (max-width: 520px) {
+    .login-shell > .brand .brand-mark {
+        width: 140px;
+        height: 140px;
+    }
+}
+
 /* Admin bulk selection toolbar */
 .bulk-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); background: #fafcfd; }
 .bulk-count { color: #526178; font-size: 12px; }
