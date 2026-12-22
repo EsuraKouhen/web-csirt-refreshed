@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
+use App\Support\MediaStorage;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\Storage;
 
 class SettingController extends Controller
 {
@@ -93,11 +93,11 @@ class SettingController extends Controller
         }
 
         $oldPath = SiteSetting::getValue($key);
-        if ($oldPath && Storage::disk('public')->exists($oldPath)) {
-            Storage::disk('public')->delete($oldPath);
+        if ($oldPath && MediaStorage::exists($oldPath)) {
+            MediaStorage::delete($oldPath);
         }
 
-        $newPath = $request->file($key)->store('dokumen', 'public');
+        $newPath = MediaStorage::put($request->file($key), 'dokumen');
         SiteSetting::setValue($key, $newPath);
     }
 }

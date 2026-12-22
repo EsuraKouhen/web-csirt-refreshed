@@ -18,7 +18,7 @@
 </div>
 
 <div class="admin-panel">
-    <div class="admin-panel-heading"><div><span class="section-kicker">AKTIVITAS KONTEN</span><h2>Artikel terbaru</h2></div><a class="text-link" href="{{ route('admin.articles.index') }}">Kelola artikel →</a></div>
+    <div class="admin-panel-heading"><div><span class="section-kicker">AKTIVITAS KONTEN</span><h2>Konten terbaru</h2></div><a class="text-link" href="{{ route('admin.articles.index') }}">Kelola konten →</a></div>
     <div class="admin-table-wrap">
         <table class="admin-table">
             <thead><tr><th>Judul Konten</th><th>Kategori</th><th>Penerbit</th><th>Status</th><th>Tanggal</th><th></th></tr></thead>
@@ -41,7 +41,7 @@
                     <td><a class="table-action" href="{{ route('admin.articles.edit', $article) }}">Edit</a></td>
                 </tr>
             @empty
-                <tr><td colspan="6" class="table-empty">Belum ada artikel.</td></tr>
+                <tr><td colspan="6" class="table-empty">Belum ada konten.</td></tr>
             @endforelse
             </tbody>
         </table>

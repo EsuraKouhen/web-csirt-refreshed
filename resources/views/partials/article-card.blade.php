@@ -2,7 +2,7 @@
     <div class="article-card-media">
         <a class="article-thumb {{ $article->cover_image ? ($article->coverImageMode() === '2:1' ? 'is-ratio-2-1' : 'is-original') : '' }}" href="{{ route('news.show', $article->slug) }}">
             @if ($article->cover_image)
-                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($article->cover_image) }}" alt="{{ $article->title }}" loading="lazy">
+                <img src="{{ \App\Support\MediaStorage::url($article->cover_image) }}" alt="{{ $article->title }}" loading="lazy">
             @else
                 <span class="thumb-art" aria-hidden="true"><span class="thumb-orbit"></span><span class="thumb-core">SECURE<br>BY DESIGN</span></span>
             @endif

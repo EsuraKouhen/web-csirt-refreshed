@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use App\Models\SiteSetting;
-use Illuminate\Support\Facades\Storage;
+use App\Support\MediaStorage;
 
 class HomeController extends Controller
 {
@@ -22,16 +22,16 @@ class HomeController extends Controller
         $rfcStored = SiteSetting::getValue('rfc2350_file');
         $pgpStored = SiteSetting::getValue('pgp_key_file');
 
-        $rfcUrl = ($rfcStored && Storage::disk('public')->exists($rfcStored))
-            ? Storage::disk('public')->url($rfcStored)
+        $rfcUrl = ($rfcStored && MediaStorage::exists($rfcStored))
+            ? MediaStorage::url($rfcStored)
             : (file_exists(public_path('dokumen/rfc2350.pdf')) ? asset('dokumen/rfc2350.pdf') : null);
 
-        $pgpUrl = ($pgpStored && Storage::disk('public')->exists($pgpStored))
-            ? Storage::disk('public')->url($pgpStored)
+        $pgpUrl = ($pgpStored && MediaStorage::exists($pgpStored))
+            ? MediaStorage::url($pgpStored)
             : (file_exists(public_path('dokumen/publickeycsirt.txt')) ? asset('dokumen/publickeycsirt.txt') : null);
 
-        $pgpContent = ($pgpStored && Storage::disk('public')->exists($pgpStored))
-            ? Storage::disk('public')->get($pgpStored)
+        $pgpContent = ($pgpStored && MediaStorage::exists($pgpStored))
+            ? MediaStorage::get($pgpStored)
             : (file_exists(public_path('dokumen/publickeycsirt.txt')) ? file_get_contents(public_path('dokumen/publickeycsirt.txt')) : null);
 
         $waDisplay = SiteSetting::getValue('whatsapp_number', '+62 895-3425-04298');

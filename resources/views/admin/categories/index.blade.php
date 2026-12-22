@@ -4,7 +4,7 @@
 @section('page_heading', 'Kategori Konten')
 
 @section('content')
-<div class="admin-page-heading"><div><span class="section-kicker">DAFTAR KATEGORI</span><h1>Kategori Artikel</h1><p>Kelompokkan artikel agar pembaca lebih mudah menemukan topik.</p></div><a class="button button-primary" href="{{ route('admin.categories.create') }}">+ Kategori baru</a></div>
+<div class="admin-page-heading"><div><span class="section-kicker">DAFTAR KATEGORI</span><h1>Kategori Konten</h1><p>Kelompokkan artikel agar pembaca lebih mudah menemukan topik.</p></div><a class="button button-primary" href="{{ route('admin.categories.create') }}">+ Kategori baru</a></div>
 <div class="admin-panel">
     <div class="admin-table-wrap">
         <table class="admin-table">

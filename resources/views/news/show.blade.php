@@ -70,7 +70,7 @@
                         <div class="article-media-track" data-media-track>
                             @foreach ($mediaItems as $imgPath)
                                 <div class="article-media-slide" data-media-slide>
-                                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($imgPath) }}" alt="{{ $article->title }} ({{ $loop->iteration }})">
+                                    <img src="{{ \App\Support\MediaStorage::url($imgPath) }}" alt="{{ $article->title }} ({{ $loop->iteration }})">
                                 </div>
                             @endforeach
                         </div>
@@ -93,7 +93,7 @@
             @else
                 <div class="article-post-media {{ $mediaModeClass }}">
                     @if ($mediaItems->isNotEmpty())
-                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($mediaItems->first()) }}" alt="{{ $article->title }}">
+                        <img src="{{ \App\Support\MediaStorage::url($mediaItems->first()) }}" alt="{{ $article->title }}">
                     @else
                         <div class="featured-art"><div class="featured-art-grid"></div><div class="featured-art-shield">S</div><span>CYBER<br>RESILIENCE</span></div>
                     @endif

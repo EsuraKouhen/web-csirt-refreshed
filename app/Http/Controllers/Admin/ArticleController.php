@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Category;
+use App\Support\MediaStorage;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ArticleController extends Controller
@@ -99,7 +99,7 @@ class ArticleController extends Controller
         $kept = collect($article->mediaGallery())
             ->reject(function ($path) use ($removed) {
                 if (in_array($path, $removed, true)) {
-                    Storage::disk('public')->delete($path);
+                    MediaStorage::delete($path);
 
                     return true;
                 }
@@ -128,7 +128,7 @@ class ArticleController extends Controller
     public function destroy(Article $article)
     {
         foreach ($article->mediaGallery() as $path) {
-            Storage::disk('public')->delete($path);
+            MediaStorage::delete($path);
         }
 
         $article->delete();
@@ -168,7 +168,7 @@ class ArticleController extends Controller
 
         foreach ($articles as $article) {
             foreach ($article->mediaGallery() as $path) {
-                Storage::disk('public')->delete($path);
+                MediaStorage::delete($path);
             }
             $article->delete();
         }
@@ -213,10 +213,10 @@ class ArticleController extends Controller
 
         if ($request->hasFile('cover_images')) {
             foreach (array_slice($request->file('cover_images'), 0, 5) as $file) {
-                $paths[] = $file->store('articles', 'public');
+                $paths[] = MediaStorage::put($file, 'articles');
             }
         } elseif ($request->hasFile('cover_image')) {
-            $paths[] = $request->file('cover_image')->store('articles', 'public');
+            $paths[] = MediaStorage::put($request->file('cover_image'), 'articles');
         }
 
         return $paths;
