@@ -50,7 +50,7 @@ class ArticleController extends Controller
         }
 
         $uploaded = $this->storeUploadedImages($request);
-        $orderedImages = array_slice($this->orderGalleryImages($request, [], $uploaded), 0, 5);
+        $orderedImages = array_slice($this->orderGalleryImages($request, [], $uploaded), 0, 6);
         if ($orderedImages !== []) {
             $data['cover_images'] = $orderedImages;
             $data['cover_image'] = $data['cover_images'][0];
@@ -110,7 +110,7 @@ class ArticleController extends Controller
             ->all();
 
         $uploaded = $this->storeUploadedImages($request);
-        $merged = array_slice($this->orderGalleryImages($request, $kept, $uploaded), 0, 5);
+        $merged = array_slice($this->orderGalleryImages($request, $kept, $uploaded), 0, 6);
 
         $data['cover_images'] = $merged !== [] ? $merged : null;
         $data['cover_image'] = $merged[0] ?? null;
@@ -196,7 +196,7 @@ class ArticleController extends Controller
             'status' => ['required', 'in:draft,published'],
             'published_at' => ['nullable', 'date'],
             'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'cover_images' => ['nullable', 'array', 'max:5'],
+            'cover_images' => ['nullable', 'array', 'max:6'],
             'cover_images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'cover_image_mode' => ['nullable', 'in:full,2:1,original'],
         ]);
@@ -212,7 +212,7 @@ class ArticleController extends Controller
         $paths = [];
 
         if ($request->hasFile('cover_images')) {
-            foreach (array_slice($request->file('cover_images'), 0, 5) as $file) {
+            foreach (array_slice($request->file('cover_images'), 0, 6) as $file) {
                 $paths[] = MediaStorage::put($file, 'articles');
             }
         } elseif ($request->hasFile('cover_image')) {

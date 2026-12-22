@@ -18,7 +18,7 @@
         <textarea id="editorial_note" name="editorial_note" rows="3" maxlength="1000" placeholder="Contoh: Informasi ini bersifat edukatif...">{{ old('editorial_note', $article->editorial_note ?? '') }}</textarea>
         @error('editorial_note')<small class="field-error">{{ $message }}</small>@enderror
 
-        <label for="hashtags">Tagar berita <small>(opsional, dipisahkan dengan koma)</small></label>
+        <label for="hashtags">Tagar berita <small>(opsional, pisahkan dengan koma atau spasi)</small></label>
         <input id="hashtags" type="text" name="hashtags" value="{{ old('hashtags', $article->hashtags ?? '') }}" maxlength="500" placeholder="(contoh: SebarSiber, CSIRT, CSIRTKabBekasi)">
         @error('hashtags')<small class="field-error">{{ $message }}</small>@enderror
     </div>
@@ -53,7 +53,7 @@
                 $coverMode = old('cover_image_mode', isset($article) ? $article->coverImageMode() : 'original');
             @endphp
 
-            <label for="cover_images">Gambar berita <small>(maks. 5 gambar)</small></label>
+            <label for="cover_images">Gambar berita <small>(maks. 6 gambar)</small></label>
             <div class="cover-upload-area" data-gallery-drop-zone>
                 <input id="cover_images" class="cover-file-input" type="file" name="cover_images[]" accept=".jpg,.jpeg,.png,.webp" multiple data-cover-input>
                 <label class="cover-upload-prompt" for="cover_images">
@@ -70,7 +70,7 @@
                     <p class="gallery-drop-hint" data-gallery-drop-hint>Seret thumbnail untuk mengubah urutan.</p>
                     @foreach ($existingImages as $imgPath)
                         <div class="existing-gallery-item gallery-sort-item" data-gallery-item data-gallery-kind="existing" draggable="true" title="Seret untuk mengubah urutan">
-                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($imgPath) }}" alt="Gambar {{ $loop->iteration }}">
+                            <img src="{{ \App\Support\MediaStorage::url($imgPath) }}" alt="Gambar {{ $loop->iteration }}">
                             <input type="hidden" name="gallery_order[]" value="existing:{{ $imgPath }}">
                             <span class="existing-gallery-remove">
                                 <input type="checkbox" name="remove_images[]" value="{{ $imgPath }}">
@@ -87,7 +87,7 @@
 
             <div class="cover-preview-box" data-cover-preview-box @if (! $hasCover) hidden @endif>
                 <img
-                    class="admin-image-preview {{ $coverMode === '2:1' ? 'is-ratio-2-1' : 'is-original' }}"
+                    class="admin-image-preview {{ $coverMode === 'full' ? 'is-full' : 'is-original' }}"
                     data-cover-preview-img
                     data-original-src="{{ $hasCover ? \App\Support\MediaStorage::url($existingImages[0]) : '' }}"
                     src="{{ $hasCover ? \App\Support\MediaStorage::url($existingImages[0]) : '' }}"
@@ -101,7 +101,7 @@
                     </label>
                     <label class="cover-mode-option">
                         <input type="radio" name="cover_image_mode" value="original" data-cover-mode-input @checked($coverMode === 'original')>
-                        <span>Pas Layar (4:5)</span>
+                        <span>Pas Layar</span>
                     </label>
                 </div>
                 @error('cover_image_mode')<small class="field-error">{{ $message }}</small>@enderror

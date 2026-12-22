@@ -520,7 +520,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const transfer = new DataTransfer();
             [...Array.from(coverInput.files || []), ...Array.from(files)]
                 .filter((file) => /image\/(jpeg|png|webp)/.test(file.type))
-                .slice(0, 5)
+                .slice(0, 6)
                 .forEach((file) => transfer.items.add(file));
             coverInput.files = transfer.files;
             coverInput.dispatchEvent(new Event('change', { bubbles: true }));
@@ -555,7 +555,7 @@ document.addEventListener('DOMContentLoaded', () => {
             objectUrls.forEach((url) => URL.revokeObjectURL(url));
             objectUrls.clear();
 
-            Array.from(coverInput.files || []).slice(0, 5).forEach((file) => {
+            Array.from(coverInput.files || []).slice(0, 6).forEach((file) => {
                 gallerySortList.appendChild(makeNewGalleryItem(file));
             });
             syncGalleryOrder();
