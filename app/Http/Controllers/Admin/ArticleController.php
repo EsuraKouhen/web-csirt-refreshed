@@ -198,7 +198,7 @@ class ArticleController extends Controller
             'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'cover_images' => ['nullable', 'array', 'max:5'],
             'cover_images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'cover_image_mode' => ['nullable', 'in:2:1,original'],
+            'cover_image_mode' => ['nullable', 'in:full,2:1,original'],
         ]);
     }
 

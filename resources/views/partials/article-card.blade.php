@@ -1,6 +1,6 @@
 <article class="article-card">
     <div class="article-card-media">
-        <a class="article-thumb {{ $article->cover_image ? ($article->coverImageMode() === '2:1' ? 'is-ratio-2-1' : 'is-original') : '' }}" href="{{ route('news.show', $article->slug) }}">
+        <a class="article-thumb {{ $article->cover_image ? ($article->coverImageMode() === 'full' ? 'is-full' : 'is-original') : '' }}" href="{{ route('news.show', $article->slug) }}">
             @if ($article->cover_image)
                 <img src="{{ \App\Support\MediaStorage::url($article->cover_image) }}" alt="{{ $article->title }}" loading="lazy">
             @else

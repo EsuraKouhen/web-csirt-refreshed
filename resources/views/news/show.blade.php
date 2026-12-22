@@ -60,7 +60,7 @@
 
             @php
                 $mediaItems = collect($article->mediaGallery());
-                $mediaModeClass = $mediaItems->isNotEmpty() ? ($article->coverImageMode() === '2:1' ? 'is-ratio-2-1' : 'is-original') : '';
+                $mediaModeClass = $mediaItems->isNotEmpty() ? ($article->coverImageMode() === 'full' ? 'is-full' : 'is-original') : '';
             @endphp
 
             @if ($mediaItems->count() > 1)

@@ -96,7 +96,7 @@
                 <span class="cover-mode-label">Ukuran gambar sampul</span>
                 <div class="cover-mode-options" role="radiogroup" aria-label="Pilih ukuran gambar sampul">
                     <label class="cover-mode-option">
-                        <input type="radio" name="cover_image_mode" value="2:1" data-cover-mode-input @checked($coverMode === '2:1')>
+                        <input type="radio" name="cover_image_mode" value="full" data-cover-mode-input @checked($coverMode === 'full')>
                         <span>Ukuran Penuh</span>
                     </label>
                     <label class="cover-mode-option">

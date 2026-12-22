@@ -922,7 +922,9 @@ a.mode-switch-item:hover { color: var(--navy); background: rgba(255,255,255,.7);
 
 .article-post-media { position: relative; background: #f4f7fa; overflow: hidden; }
 .article-post-media img { width: 100%; height: auto; display: block; }
+.article-post-media.is-full,
 .article-post-media.is-ratio-2-1 { background: #f4f7fa; }
+.article-post-media.is-full img,
 .article-post-media.is-ratio-2-1 img { width: 100%; height: auto; display: block; }
 .article-post-media.is-original { background: #f4f7fa; }
 .article-post-media.is-original .article-media-slide { display: flex; align-items: center; justify-content: center; }

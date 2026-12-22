@@ -418,9 +418,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const objectUrls = new Set();
 
         const syncCoverPreviewMode = () => {
-            const selected = coverModeInputs.find((input) => input.checked)?.value ?? '2:1';
-            coverPreviewImg.classList.toggle('is-ratio-2-1', selected === '2:1');
-            coverPreviewImg.classList.toggle('is-original', selected !== '2:1');
+            const selected = coverModeInputs.find((input) => input.checked)?.value ?? 'original';
+            coverPreviewImg.classList.toggle('is-full', selected === 'full');
+            coverPreviewImg.classList.toggle('is-original', selected !== 'full');
         };
 
         coverModeInputs.forEach((input) => {

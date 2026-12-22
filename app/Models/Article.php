@@ -105,7 +105,7 @@ class Article extends Model
      */
     public function coverImageMode(): string
     {
-        return $this->cover_image_mode === '2:1' ? '2:1' : 'original';
+        return in_array($this->cover_image_mode, ['full', '2:1'], true) ? 'full' : 'original';
     }
 
     /**
