@@ -89,19 +89,19 @@
                 <img
                     class="admin-image-preview {{ $coverMode === '2:1' ? 'is-ratio-2-1' : 'is-original' }}"
                     data-cover-preview-img
-                    data-original-src="{{ $hasCover ? \Illuminate\Support\Facades\Storage::disk('public')->url($existingImages[0]) : '' }}"
-                    src="{{ $hasCover ? \Illuminate\Support\Facades\Storage::disk('public')->url($existingImages[0]) : '' }}"
+                    data-original-src="{{ $hasCover ? \App\Support\MediaStorage::url($existingImages[0]) : '' }}"
+                    src="{{ $hasCover ? \App\Support\MediaStorage::url($existingImages[0]) : '' }}"
                     alt="Pratinjau gambar sampul"
                 >
                 <span class="cover-mode-label">Ukuran gambar sampul</span>
                 <div class="cover-mode-options" role="radiogroup" aria-label="Pilih ukuran gambar sampul">
                     <label class="cover-mode-option">
                         <input type="radio" name="cover_image_mode" value="2:1" data-cover-mode-input @checked($coverMode === '2:1')>
-                        <span>Sesuaikan 2:1</span>
+                        <span>Ukuran Penuh</span>
                     </label>
                     <label class="cover-mode-option">
                         <input type="radio" name="cover_image_mode" value="original" data-cover-mode-input @checked($coverMode === 'original')>
-                        <span>Ukuran Asli</span>
+                        <span>Pas Layar (4:5)</span>
                     </label>
                 </div>
                 @error('cover_image_mode')<small class="field-error">{{ $message }}</small>@enderror
