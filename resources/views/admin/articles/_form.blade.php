@@ -50,7 +50,7 @@
             @php
                 $existingImages = isset($article) ? $article->mediaGallery() : [];
                 $hasCover = $existingImages !== [];
-                $coverMode = old('cover_image_mode', isset($article) ? $article->coverImageMode() : '2:1');
+                $coverMode = old('cover_image_mode', isset($article) ? $article->coverImageMode() : 'original');
             @endphp
 
             <label for="cover_images">Gambar berita <small>(maks. 5 gambar)</small></label>
